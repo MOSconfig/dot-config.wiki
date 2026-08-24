@@ -2,7 +2,7 @@
 
 English | [简体中文](RMUX-zh-CN)
 
-This repository uses RMUX 0.10.x as its terminal multiplexer. The tracked source is `.rmux.conf`; `install.sh` links it to `~/.rmux.conf` and installs the Homebrew `rmux` formula on new Macs.
+This repository uses RMUX 0.10.x as its terminal multiplexer. The tracked source is `config/rmux/rmux.conf`; `install.sh` links it to `~/.rmux.conf` and installs the Homebrew `rmux` formula on new Macs.
 
 ## What RMUX is
 
@@ -58,7 +58,25 @@ The profile is adapted from RMUX's v0.10.0 human-friendly example and selected c
 
 The config clears stale `TERMINFO`, `TERMINFO_DIRS`, and `TERMCAP` inherited by a long-lived daemon, then sets `COLORTERM=truecolor` and `FORCE_COLOR=3`. It does not clear RMUX's own `TERM_PROGRAM` identity.
 
+## Session helpers and resume
+
+New SonicTerm tabs open normal shells. The late-loading `zz-rmux.zsh` file provides explicit helpers:
+
+```sh
+rr main       # create or resume main
+rl            # list all sessions
+rd main       # delete main
+```
+
+`rr <name>` checks whether the session exists, runs `attach-session` when it does, and runs `new-session` only when it is absent. It prints which path it chose. `rd <name>` runs `kill-session`, so it permanently ends that session. SonicTerm advertises its real `TERM_PROGRAM=SonicTerm`; only Copilot child processes receive the WezTerm compatibility identity.
+
+Inside RMUX, the zsh helpers turn `exit`, `logout`, and Ctrl+D at an empty prompt into `detach-client`. Ctrl+D with text in the edit buffer keeps its normal delete/list behavior. `prefix + d` and closing the SonicTerm tab also disconnect the client while leaving panes running. Run `rr main` later to reconnect.
+
+Use `rd <name>` for intentional session deletion. Persistence is still in memory only: `rd`, `kill-server`, daemon loss, or reboot destroys the session; there is no resurrect-style disk restore.
+
 ### Keybindings
+
+The [complete RMUX keymap](RMUX-Keymap) lists all 278 effective bindings across the prefix, active Vi copy-mode, retained Emacs copy-mode, and root mouse tables.
 
 | Action | Binding |
 |---|---|
@@ -137,8 +155,8 @@ A repository config check uses an isolated socket and always kills it afterward:
 socket="rmux-check-$$"
 trap 'rmux -L "$socket" kill-server >/dev/null 2>&1 || true' EXIT
 rmux -L "$socket" -f /dev/null new-session -d -s validate
-rmux -L "$socket" source-file -n -v .rmux.conf
-rmux -L "$socket" source-file .rmux.conf
+rmux -L "$socket" source-file -n -v config/rmux/rmux.conf
+rmux -L "$socket" source-file config/rmux/rmux.conf
 ```
 
 Within an attached session, verify `C-q`, splits, CWD inheritance, copy mode, mouse toggle, truecolor, undercurl, titles, and the Gruvbox status line.
