@@ -11,8 +11,6 @@
 - [Services and automation](Services-and-Automation)
 - [Development and releases](Development-and-Releases)
 - [Apollo theme](Apollo-Theme)
-- [Archived tmux](Archive-Tmux)
-- [Archived WezTerm](Archive-WezTerm)
 
 ## 简体中文
 
@@ -27,5 +25,3 @@
 - [服务与自动化](Services-and-Automation-zh-CN)
 - [开发与发布](Development-and-Releases-zh-CN)
 - [Apollo 主题](Apollo-Theme-zh-CN)
-- [已归档的 tmux](Archive-Tmux-zh-CN)
-- [已归档的 WezTerm](Archive-WezTerm-zh-CN)
